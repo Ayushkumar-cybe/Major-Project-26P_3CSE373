@@ -165,6 +165,50 @@ class Trainer:
             "train_acc":  [], "val_acc":   [],
             "lr":         [],
         }
+    def prepare_resume(
+        self,
+        resume_epoch: int,
+        best_val_acc: float,
+        best_val_loss: float,
+        preserve_scheduler: bool = False,
+    ) -> None:
+        """Restore best metrics and create a fresh cosine schedule."""
+
+        self.best_val_acc = float(best_val_acc)
+        self.best_val_loss = float(best_val_loss)
+
+        # Restore the best known loss for early stopping.
+        self.early_stopping.best_loss = self.best_val_loss
+        self.early_stopping.counter = 0
+        self.early_stopping.triggered = False
+
+        # Preserve a restored scheduler when requested.
+        if not preserve_scheduler:
+            remaining_epochs = max(self.epochs - resume_epoch, 1)
+
+            self.scheduler = CosineAnnealingLR(
+                self.optimizer,
+                T_max=remaining_epochs,
+                eta_min=1e-6,
+            )
+
+        if preserve_scheduler:
+            logger.info(
+                "Resume prepared | epoch=%d | best_acc=%.4f | "
+                "best_loss=%.4f | restored scheduler preserved",
+                resume_epoch,
+                self.best_val_acc,
+                self.best_val_loss,
+            )
+        else:
+            logger.info(
+                "Resume prepared | epoch=%d | best_acc=%.4f | "
+                "best_loss=%.4f | cosine_T_max=%d",
+                resume_epoch,
+                self.best_val_acc,
+                self.best_val_loss,
+                remaining_epochs,
+            )
 
     # ------------------------------------------------------------------
     # Main train loop

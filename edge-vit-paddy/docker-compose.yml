@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: paddy_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: paddy_user
+      POSTGRES_PASSWORD: paddy_pass
+      POSTGRES_DB: paddy_disease_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paddy_user -d paddy_disease_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paddy_streamlit_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://paddy_user:paddy_pass@db:5432/paddy_disease_db
+    volumes:
+      - ./models:/app/models
+      - ./checkpoints:/app/checkpoints
+      - ./outputs:/app/outputs
+
+volumes:
+  postgres_data:

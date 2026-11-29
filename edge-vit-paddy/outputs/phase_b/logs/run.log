@@ -1,0 +1,39 @@
+2026-11-21 05:55:09 | INFO     | train | ============================================================
+2026-11-21 05:55:09 | INFO     | train |  PHASE A TRAINING — Edge Vision Transformer â€” Paddy Disease Detection
+2026-11-21 05:55:09 | INFO     | train | ============================================================
+2026-11-21 05:55:09 | INFO     | train | Config : config/config_phase_b.yaml
+2026-11-21 05:55:09 | INFO     | train | Classes: ['Leaf Blast', 'Brown Spot', 'Healthy', 'Bacterial Leaf Blight', 'Bacterial Leaf Streak', 'Bacterial Panicle Blight', 'Dead Heart', 'Downy Mildew', 'Hispa', 'Tungro']
+2026-11-21 05:55:09 | INFO     | train | Phase  : phase_b
+2026-11-21 05:55:09 | INFO     | train | Seed   : 42
+2026-11-21 05:55:09 | INFO     | train | Device : cpu
+2026-11-21 05:55:13 | INFO     | train | Initializing Phase B from Phase A checkpoint: checkpoints/phase_a_best.pth
+2026-11-21 05:55:13 | INFO     | train | Phase A weights transferred. Starting fresh Phase B training.
+2026-11-21 08:33:07 | INFO     | train | ============================================================
+2026-11-21 08:33:07 | INFO     | train |  PHASE A TRAINING — Edge Vision Transformer â€” Paddy Disease Detection
+2026-11-21 08:33:07 | INFO     | train | ============================================================
+2026-11-21 08:33:07 | INFO     | train | Config : config/config_phase_b.yaml
+2026-11-21 08:33:07 | INFO     | train | Classes: ['Leaf Blast', 'Brown Spot', 'Healthy', 'Bacterial Leaf Blight', 'Bacterial Leaf Streak', 'Bacterial Panicle Blight', 'Dead Heart', 'Downy Mildew', 'Hispa', 'Tungro']
+2026-11-21 08:33:07 | INFO     | train | Phase  : phase_b
+2026-11-21 08:33:07 | INFO     | train | Seed   : 42
+2026-11-21 08:33:07 | INFO     | train | Device : cpu
+2026-11-21 08:33:10 | INFO     | train | Resuming from checkpoint: checkpoints/phase_b_best.pth
+2026-11-21 08:35:22 | INFO     | train | ============================================================
+2026-11-21 08:35:22 | INFO     | train |  PHASE A TRAINING — Edge Vision Transformer â€” Paddy Disease Detection
+2026-11-21 08:35:22 | INFO     | train | ============================================================
+2026-11-21 08:35:22 | INFO     | train | Config : config/config_phase_b.yaml
+2026-11-21 08:35:22 | INFO     | train | Classes: ['Leaf Blast', 'Brown Spot', 'Healthy', 'Bacterial Leaf Blight', 'Bacterial Leaf Streak', 'Bacterial Panicle Blight', 'Dead Heart', 'Downy Mildew', 'Hispa', 'Tungro']
+2026-11-21 08:35:22 | INFO     | train | Phase  : phase_b
+2026-11-21 08:35:22 | INFO     | train | Seed   : 42
+2026-11-21 08:35:22 | INFO     | train | Device : cpu
+2026-11-21 08:35:24 | INFO     | train | Resuming from checkpoint: checkpoints/phase_b_best.pth
+2026-11-21 08:35:25 | INFO     | train | Resuming from epoch 1
+2026-11-21 19:58:48 | INFO     | train | Training history saved: outputs\phase_b\training_history.json
+2026-11-21 19:58:48 | INFO     | train | Running final evaluation on validation set...
+2026-11-21 20:00:25 | INFO     | train | Plots saved:
+2026-11-21 20:00:25 | INFO     | train |   outputs\phase_b\plots\training_curves.png
+2026-11-21 20:00:25 | INFO     | train |   outputs\phase_b\plots\confusion_matrix.png
+2026-11-21 20:00:25 | INFO     | train |   outputs\phase_b\plots\class_f1_bars.png
+2026-11-21 20:00:25 | INFO     | train |   outputs\phase_b\plots\phase_b_readiness.png
+2026-11-21 20:00:25 | INFO     | train | ============================================================
+2026-11-21 20:00:25 | INFO     | train |  Training finished. Best val acc: 0.9659
+2026-11-21 20:00:25 | INFO     | train | ============================================================

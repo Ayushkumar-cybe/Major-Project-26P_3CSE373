@@ -46,13 +46,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--lr",         type=float, default=None,  help="Override learning rate")
     p.add_argument("--batch-size", type=int,   default=None,  help="Override batch size")
     p.add_argument("--resume",     default=None, help="Path to checkpoint to resume from")
+    p.add_argument("--pretrained-phase-a", default=None,
+                   help="Phase A checkpoint for Phase B transfer learning")
     p.add_argument("--dry-run",    action="store_true",
                    help="Run 1 epoch with synthetic data (no dataset needed)")
     p.add_argument("--no-eval",    action="store_true",
                    help="Skip final evaluation after training")
     p.add_argument("--device",     default=None,
                    help="Force device: cuda | mps | cpu")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.resume and args.pretrained_phase_a:
+        p.error("--resume and --pretrained-phase-a cannot be used together")
+    return args
 
 
 # ---------------------------------------------------------------------------
@@ -164,18 +169,65 @@ def main() -> None:
 
     # ── Resume from checkpoint ────────────────────────────────────────
     resume_epoch = 0
+
+    from src.training.trainer import Trainer
+
     if args.resume:
         logger.info("Resuming from checkpoint: %s", args.resume)
-        model, meta = load_checkpoint(args.resume, config, device=device)
 
-        from src.training.trainer import Trainer
+        model, meta = load_checkpoint(args.resume, config, device=device)
         trainer = Trainer(model, train_loader, val_loader, config, device)
+
+        # Restore optimizer only. Do not load the old scheduler state.
         resume_epoch = load_optimizer_state(
-            args.resume, trainer.optimizer, trainer.scheduler, device
+            args.resume,
+            trainer.optimizer,
+            scheduler=trainer.scheduler,
+            device=device,
         )
+
+        # Restore previous best metrics and initialize a correct scheduler.
+        trainer.prepare_resume(
+            resume_epoch=resume_epoch,
+            best_val_acc=meta["val_accuracy"],
+            best_val_loss=meta["val_loss"],
+            preserve_scheduler=True,
+        )
+
         logger.info("Resuming from epoch %d", resume_epoch)
+
+    elif args.pretrained_phase_a:
+        if config["project"]["phase"] != "phase_b":
+            raise ValueError(
+                "--pretrained-phase-a can only be used with a Phase B config."
+            )
+
+        expected_classes = ["Leaf Blast", "Brown Spot", "Healthy"]
+        if config["classes"][:3] != expected_classes:
+            raise ValueError(
+                "The first three Phase B classes must be Leaf Blast, "
+                "Brown Spot, Healthy in that order."
+            )
+
+        logger.info(
+            "Initializing Phase B from Phase A checkpoint: %s",
+            args.pretrained_phase_a,
+        )
+
+        from src.models.transfer import transfer_phase_a_weights
+
+        model = transfer_phase_a_weights(
+            model,
+            args.pretrained_phase_a,
+            device=device,
+        )
+
+        # Fresh Trainer means fresh optimizer and scheduler.
+        trainer = Trainer(model, train_loader, val_loader, config, device)
+
+        logger.info("Phase A weights transferred. Starting fresh Phase B training.")
+
     else:
-        from src.training.trainer import Trainer
         trainer = Trainer(model, train_loader, val_loader, config, device)
 
     # ── Train ─────────────────────────────────────────────────────────

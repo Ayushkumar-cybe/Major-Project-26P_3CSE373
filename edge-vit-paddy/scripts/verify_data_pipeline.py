@@ -29,9 +29,17 @@ def main():
     parser.add_argument("--num-batches", type=int, default=2, help="Batches to iterate for timing")
     args = parser.parse_args()
 
+    project_root = Path(__file__).resolve().parent.parent
+    config_path = Path(args.config) if Path(args.config).is_absolute() else project_root / args.config
+
     # Load config
-    with open(args.config) as f:
+    with open(config_path, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
+
+    # Normalize paths in config to be absolute
+    for k, v in config.get("paths", {}).items():
+        if isinstance(v, str) and not Path(v).is_absolute():
+            config["paths"][k] = str(project_root / v)
 
     print("\n" + "=" * 60)
     print(" PHASE 1 — DATA PIPELINE VERIFICATION")

@@ -1,0 +1,66 @@
+/* app/styles/custom.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Card Styling */
+.metric-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border: 1px solid #edf2f7;
+    margin-bottom: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.disease-badge-healthy {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.disease-badge-blast {
+    background-color: #ffebee;
+    color: #c62828;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.disease-badge-spot {
+    background-color: #efebe9;
+    color: #4e342e;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Remediation container */
+.remediation-box {
+    border-left: 4px solid #4CAF50;
+    background-color: #f9fbf9;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 12px;
+}
+
+.remediation-box-urgent {
+    border-left: 4px solid #f44336;
+    background-color: #fdf7f7;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 12px;
+}

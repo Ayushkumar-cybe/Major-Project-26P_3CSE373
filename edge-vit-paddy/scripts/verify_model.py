@@ -31,7 +31,10 @@ def main():
     parser.add_argument("--config", default="config/config.yaml")
     args = parser.parse_args()
 
-    with open(args.config) as f:
+    project_root = Path(__file__).resolve().parent.parent
+    config_path = Path(args.config) if Path(args.config).is_absolute() else project_root / args.config
+
+    with open(config_path, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
     device = torch.device("cpu")
@@ -70,10 +73,19 @@ def main():
     assert logits.shape == (2, config["num_classes"]), f"Unexpected logit shape"
 
     # Full forward
-    logits_full = model(dummy_input)
+    # Full forward - compare in evaluation mode
+    model.eval()
+
+    with torch.no_grad():
+        features = model.backbone(dummy_input)
+        global_feat = model.encoder(features)
+        logits = model.head(global_feat)
+        
+        logits_full = model(dummy_input)
+
     print(f"  full forward      : {list(logits_full.shape)}")
-    assert torch.allclose(logits, logits_full), "Full forward mismatch"
-    print("  ✓ All shapes correct")
+    assert torch.allclose(logits, logits_full, atol=1e-6), "Full forward mismatch"
+    print("  ✓ All shapes and forward outputs verified")
 
     # ── predict_single ────────────────────────────────────────────────
     print("\n[3] Testing predict_single()...")
